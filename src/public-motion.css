@@ -1,0 +1,46 @@
+/* Motion is limited to the home and About pages. */
+.public-site[data-motion-page] { overflow-x: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  .public-site[data-motion-page] [data-motion-state] {
+    transition: opacity .7s ease, translate .8s cubic-bezier(.2, .7, .2, 1);
+  }
+  .public-site[data-motion-page] [data-motion-state="pending"] { opacity: 0; }
+  .public-site[data-motion-page] [data-reveal="up"][data-motion-state="pending"] { translate: 0 22px; }
+  .public-site[data-motion-page] [data-reveal="left"][data-motion-state="pending"] { translate: -32px 0; }
+  .public-site[data-motion-page] [data-reveal="right"][data-motion-state="pending"] { translate: 32px 0; }
+  .public-site[data-motion-page] [data-motion-state="shown"],
+  .public-site[data-motion-page] [data-motion-state="pending"]:focus-within { opacity: 1; translate: 0 0; }
+
+  .public-site[data-motion-page="home"] :is(.public-benefits, .public-room-grid, .public-facilities ul) > :nth-child(3n + 2)[data-motion-state="shown"] { transition-delay: .08s; }
+  .public-site[data-motion-page="home"] :is(.public-benefits, .public-room-grid, .public-facilities ul) > :nth-child(3n)[data-motion-state="shown"] { transition-delay: .16s; }
+
+  .public-site[data-motion-page="home"] .public-hero__content { animation: none; }
+  .public-site[data-motion-page="home"] .public-hero__content > :is(.public-eyebrow, h1, .public-hero__copy, .public-hero__actions) {
+    animation: velora-hero-in .75s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  .public-site[data-motion-page="home"] .public-hero__content > .public-eyebrow { animation-delay: .08s; }
+  .public-site[data-motion-page="home"] .public-hero__content > h1 { animation-delay: .18s; }
+  .public-site[data-motion-page="home"] .public-hero__content > .public-hero__copy { animation-delay: .3s; }
+  .public-site[data-motion-page="home"] .public-hero__content > .public-hero__actions { animation-delay: .42s; }
+
+  @media (min-width: 801px) {
+    .public-site[data-motion-page="home"] .public-hero > img { scale: 1.09; translate: 0 var(--home-parallax, 0px); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .public-site[data-motion-page="home"] .public-room-image,
+    .public-site[data-motion-page="home"] .public-facility-image { transition: filter .3s ease; }
+    .public-site[data-motion-page="home"] :is(.public-room-card, .public-facilities li):hover :is(.public-room-image, .public-facility-image) { filter: brightness(1.07); }
+    .public-site[data-motion-page] .public-button > span[aria-hidden="true"] { transition: translate .2s ease; }
+    .public-site[data-motion-page] .public-button:hover > span[aria-hidden="true"] { translate: 3px 0; }
+  }
+}
+
+@keyframes velora-hero-in {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
+  .public-site[data-motion-page] [data-reveal="left"][data-motion-state="pending"] { translate: -10px 0; }
+  .public-site[data-motion-page] [data-reveal="right"][data-motion-state="pending"] { translate: 10px 0; }
+}

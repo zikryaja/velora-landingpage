@@ -1,0 +1,8 @@
+.velora-cursor-trail { position: fixed; z-index: 90; inset: 0; overflow: hidden; pointer-events: none; }
+.velora-cursor-trail span { position: absolute; top: 0; left: 0; width: .38rem; height: .38rem; margin: -.19rem; border-radius: 50%; opacity: 0; background: #d5ac67; box-shadow: 0 0 12px 3px rgb(213 172 103 / 28%); will-change: transform, opacity; }
+.velora-cursor-trail span:first-child { width: 1.5rem; height: 1.5rem; margin: -.75rem; background: radial-gradient(circle, rgb(230 195 128 / 24%), rgb(230 195 128 / 5%) 55%, transparent 72%); box-shadow: none; }
+.velora-cursor-trail span:nth-child(3) { width: .26rem; height: .26rem; margin: -.13rem; }
+.velora-cursor-trail span:nth-child(4) { width: .21rem; height: .21rem; margin: -.105rem; }
+.velora-cursor-trail span:nth-child(5) { width: .17rem; height: .17rem; margin: -.085rem; }
+.velora-cursor-trail span:nth-child(6) { width: .13rem; height: .13rem; margin: -.065rem; }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .velora-cursor-trail { display: none; } }

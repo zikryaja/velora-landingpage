@@ -1,0 +1,40 @@
+.public-footer { display: block; padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem) 1.2rem; border: 0; background: #10221f; color: #eeeae1; }
+.public-footer-main { display: grid; grid-template-columns: minmax(15rem, 1.6fr) minmax(9rem, .8fr) minmax(13rem, 1fr); gap: clamp(1.5rem, 5vw, 5rem); max-width: 1280px; margin-inline: auto; padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.public-footer .public-brand { color: #f3eee5; }
+.public-footer .public-brand > svg { stroke: #d8b980; }
+.public-footer-intro > p { max-width: 28ch; margin: 1.35rem 0 0; color: #bac8c0; font: 400 1.08rem/1.55 var(--font-body); }
+.public-footer h2 { margin: .35rem 0 1.1rem; color: #d8b980; font: 700 .72rem/1.3 var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.public-footer nav { display: grid; align-content: start; justify-content: start; gap: .8rem; }
+.public-footer nav a { min-height: auto; color: #eeeae1; font-size: .9rem; line-height: 1.4; text-decoration: none; }
+.public-footer nav a:hover, .public-footer-stay a:hover { color: #d8b980; }
+.public-footer-stay > p { max-width: 25ch; margin: 0 0 1.2rem; color: #bac8c0; font-size: .9rem; line-height: 1.6; }
+.public-footer-stay > a { display: inline-flex; align-items: center; gap: .75rem; min-height: 2.7rem; padding-bottom: .35rem; border-bottom: 1px solid #72877b; color: #f3eee5; font-size: .88rem; font-weight: 650; text-decoration: none; transition: color .16s ease, border-color .16s ease; }
+.public-footer-stay > a:hover { border-color: #d8b980; }
+.public-footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1280px; margin-inline: auto; padding-top: 1.1rem; border-top: 1px solid #365049; }
+.public-footer-bottom small { color: #aab9b0; font-size: .76rem; }
+.public-footer-preferences { justify-content: flex-start; }
+.public-footer-preferences label { display: flex; align-items: center; gap: .65rem; color: #aab9b0; font-size: .76rem; }
+.public-footer-preferences select { min-height: 2.2rem; max-width: none; border-color: #4d655b; border-radius: .4rem; padding-inline: .65rem; background: #203730; color: #f3eee5; font-size: .78rem; }
+
+/* Light cards keep dark text even when the surrounding site uses dark mode. */
+:root[data-theme="dark"] .public-room-card,
+:root[data-theme="dark"] .public-facilities li {
+  --velora-foreground: #22211f;
+  --velora-muted: #69665f;
+  --velora-gold-text: #76572a;
+  --velora-border: #ddd6c9;
+  --velora-surface: #fffdfa;
+  color: #22211f;
+}
+@media (max-width: 800px) {
+  .public-footer-main { grid-template-columns: 1.2fr 1fr; }
+  .public-footer-stay { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .public-footer { padding: 2.5rem 1.25rem 1.2rem; }
+  .public-footer-main { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
+  .public-footer-intro, .public-footer-stay { grid-column: 1 / -1; }
+  .public-footer-intro > p { margin-top: 1rem; font-size: .95rem; }
+  .public-footer h2 { margin-bottom: .85rem; }
+  .public-footer-bottom { align-items: flex-start; flex-direction: column; }
+}

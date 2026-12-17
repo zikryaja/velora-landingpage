@@ -5,7 +5,7 @@
 .public-skip:focus { transform: translateY(0); }
 .public-header { position: relative; z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: clamp(.8rem, 2vw, 2rem); width: 100%; max-width: 1440px; min-height: 5.5rem; margin-inline: auto; padding: .65rem clamp(1rem, 4vw, 3.4rem); border-bottom: 1px solid var(--velora-border); background: var(--velora-background); }
 .public-header[data-home="true"] { position: absolute; top: 0; left: 50%; transform: translateX(-50%); border-bottom-color: rgb(245 242 237 / 24%); background: linear-gradient(180deg, rgb(16 17 20 / 62%), transparent); color: #F5F2ED; }
-.public-brand { display: inline-flex; align-items: center; gap: .62rem; color: var(--velora-foreground); font: 1.72rem/1 "Playfair Display", Georgia, "Times New Roman", serif; letter-spacing: -.04em; text-decoration: none; white-space: nowrap; }
+.public-brand { display: inline-flex; align-items: center; gap: .62rem; color: var(--velora-foreground); font: 1.72rem/1 var(--font-heading); letter-spacing: -.04em; text-decoration: none; white-space: nowrap; }
 .public-brand > svg { width: 2rem; height: 2.35rem; flex: 0 0 auto; fill: none; stroke: var(--velora-gold); stroke-width: 3; stroke-linecap: square; stroke-linejoin: miter; }
 .public-brand > svg path + path { stroke-width: 1.8; }
 .public-brand small { display: block; margin-top: .29rem; font: 600 .45rem/1 var(--font-body); letter-spacing: .42em; text-align: center; }
@@ -33,7 +33,7 @@
 .public-hero__content { width: min(100%, 59rem); padding: clamp(6.3rem, 10vw, 8.5rem) clamp(1.6rem, 6vw, 5.5rem) clamp(5.5rem, 8vw, 7rem); }
 .public-eyebrow { margin: 0 0 .8rem; color: var(--velora-gold-text); font-size: .62rem; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
 .public-hero .public-eyebrow { color: #E8D4B0; }
-.public-hero h1 { max-width: 14ch; margin: 0; font: 500 clamp(3.1rem, 6vw, 5.4rem)/1.04 "Playfair Display", Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
+.public-hero h1 { max-width: 14ch; margin: 0; font: 500 clamp(3.1rem, 6vw, 5.4rem)/1.04 var(--font-heading); letter-spacing: -.035em; }
 .public-hero h1 em { color: #E8D4B0; font-weight: 400; }
 .public-hero__copy { max-width: 38ch; margin: 1rem 0 1.35rem; color: rgb(245 242 237 / 88%); font-size: clamp(.96rem, 1.25vw, 1.08rem); line-height: 1.7; white-space: pre-line; }
 .public-hero__actions { display: flex; flex-wrap: wrap; gap: .65rem; }
@@ -45,7 +45,7 @@
 .public-booking-section { position: relative; z-index: 2; max-width: 1200px; margin: -2.7rem auto 0; padding: 1.2rem 1.4rem 1.35rem; border: 1px solid #E3D9C9; border-radius: .65rem; background: #FFFDFA; box-shadow: 0 18px 44px rgb(25 23 19 / 13%); }
 .public-section-heading { margin-bottom: 1.1rem; }
 .public-section-heading .public-eyebrow { margin-bottom: .35rem; }
-.public-section-heading h2, .public-task-page > h1, .public-task-page h2, .public-editorial-section h2 { margin: 0; font: 500 clamp(1.7rem, 3vw, 2.45rem)/1.18 "Playfair Display", Georgia, "Times New Roman", serif; letter-spacing: -.025em; }
+.public-section-heading h2, .public-task-page > h1, .public-task-page h2, .public-editorial-section h2 { margin: 0; font: 500 clamp(1.7rem, 3vw, 2.45rem)/1.18 var(--font-heading); letter-spacing: -.025em; }
 .public-booking-section .public-section-heading { margin-bottom: .8rem; }
 .public-booking-section .public-section-heading .public-eyebrow { margin-bottom: .25rem; font-size: .56rem; }
 .public-booking-section .public-section-heading h2 { font-size: 1.45rem; }
@@ -71,14 +71,14 @@
 .public-room-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 0; padding: 0; list-style: none; }
 .public-room-card { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; min-width: 0; padding: .65rem; border: 1px solid var(--velora-border); border-radius: .55rem; background: var(--velora-surface); box-shadow: 0 6px 18px rgb(35 30 20 / 5%); }
 .public-room-image { width: 100%; aspect-ratio: 1.45 / 1; border-radius: .35rem; object-fit: cover; background: var(--velora-surface-raised); }
-.public-room-card h2 { margin: 0; font: 500 1.15rem/1.2 "Playfair Display", Georgia, "Times New Roman", serif; }
+.public-room-card h2 { margin: 0; font: 500 1.15rem/1.2 var(--font-heading); }
 .public-room-card > p { margin: 0; font-size: .7rem; line-height: 1.5; }
 .public-room-card > p:nth-of-type(2) { margin-top: auto; }
 .public-room-card a, .public-text-link { display: inline-flex; min-height: 2.4rem; align-items: center; color: var(--velora-gold-text); font-size: .73rem; font-weight: 650; text-underline-offset: .2em; }
 .public-empty-state { display: flex; align-items: center; gap: 1rem; min-width: 0; min-height: 7.8rem; margin: 0; padding: 1.1rem; border: 1px solid var(--velora-border); border-inline-start: 2px solid var(--velora-gold); border-radius: .48rem; background: var(--velora-surface); box-shadow: 0 6px 18px rgb(35 30 20 / 4%); }
 .public-empty-state__mark { display: grid; place-items: center; flex: 0 0 2.55rem; width: 2.55rem; height: 2.55rem; border: 1px solid color-mix(in srgb, var(--velora-gold) 38%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--velora-gold) 10%, var(--velora-surface)); color: var(--velora-gold-text); }
 .public-empty-state__mark svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.public-empty-state h3 { margin: 0; font: 500 1.08rem/1.25 "Playfair Display", Georgia, "Times New Roman", serif; }
+.public-empty-state h3 { margin: 0; font: 500 1.08rem/1.25 var(--font-heading); }
 .public-empty-state p, .public-empty-inline { margin: .3rem 0 0; color: var(--velora-muted); font-size: .72rem; line-height: 1.6; }
 .public-empty-inline { padding: .9rem 1rem; border-inline-start: 2px solid var(--velora-gold); background: var(--velora-surface); }
 .public-available-room { margin-top: .7rem; padding: 1rem; border: 1px solid var(--velora-border); border-radius: .45rem; background: var(--velora-surface); }
@@ -89,7 +89,7 @@
 .public-task-page .public-search-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .public-task-page .public-search-form button { grid-column: 1 / -1; }
 .public-room-detail > section:first-of-type { padding: 1.5rem; border: 1px solid var(--velora-border); border-radius: .55rem; background: var(--velora-surface); }
-.public-room-detail > section:first-of-type h2 { margin: .75rem 0; font: 500 2rem/1.2 "Playfair Display", Georgia, "Times New Roman", serif; }
+.public-room-detail > section:first-of-type h2 { margin: .75rem 0; font: 500 2rem/1.2 var(--font-heading); }
 .public-editorial-section { display: grid; grid-template-columns: minmax(10rem, .7fr) minmax(0, 1.3fr); column-gap: 2rem; row-gap: .55rem; padding: clamp(2.6rem, 5vw, 4rem) clamp(.25rem, 3.5vw, 3rem); border-top: 1px solid var(--velora-border); }
 .public-editorial-image { grid-column: 1 / -1; width: 100%; max-height: 32rem; aspect-ratio: 16 / 7; border-radius: .45rem; object-fit: cover; background: var(--velora-surface-raised); }
 .public-editorial-section .public-eyebrow { grid-row: span 2; padding-top: .4rem; }
@@ -99,31 +99,68 @@
 .public-facilities ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: 0; padding: 0; list-style: none; }
 .public-facilities li { min-width: 0; padding: 0 0 .9rem; overflow: hidden; border: 1px solid var(--velora-border); border-radius: .48rem; background: var(--velora-surface); }
 .public-facility-image { display: block; width: 100%; aspect-ratio: 1.45 / 1; margin: 0 0 .7rem; object-fit: cover; background: var(--velora-surface-raised); }
-.public-facilities h3 { margin: 0 .75rem .25rem; font: 500 1rem/1.25 "Playfair Display", Georgia, "Times New Roman", serif; }
+.public-facilities h3 { margin: 0 .75rem .25rem; font: 500 1rem/1.25 var(--font-heading); }
 .public-facilities li p { margin-inline: .75rem; color: var(--velora-muted); font-size: .68rem; line-height: 1.55; }
 .public-facilities-empty { min-height: 7.8rem; }
 .public-final-cta { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 15rem; margin: clamp(3rem, 6vw, 5rem) calc(clamp(1rem, 4vw, 3.4rem) * -1) 0; padding: clamp(1.6rem, 5vw, 3.5rem); overflow: hidden; background: #101114 url('/velora-dusk.jpg') center 67% / cover no-repeat; color: #F5F2ED; }
 .public-final-cta::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(16 17 20 / 88%), rgb(16 17 20 / 62%) 50%, rgb(16 17 20 / 15%)); content: ""; }
 .public-final-cta > div { width: min(100%, 52rem); margin-inline: auto; }
 .public-final-cta .public-eyebrow { margin-bottom: .45rem; color: #E8D4B0; font-size: .55rem; }
-.public-final-cta h2 { max-width: 20ch; margin: 0; font: 500 clamp(1.8rem, 3.4vw, 2.7rem)/1.18 "Playfair Display", Georgia, "Times New Roman", serif; }
+.public-final-cta h2 { max-width: 20ch; margin: 0; font: 500 clamp(1.8rem, 3.4vw, 2.7rem)/1.18 var(--font-heading); }
 .public-final-cta p:not(.public-eyebrow) { margin: .45rem 0 1rem; color: rgb(245 242 237 / 80%); font-size: .8rem; }
 .public-footer { display: grid; grid-template-columns: 1.1fr 1fr 1.1fr auto auto; align-items: center; gap: 1.3rem; padding: 1.8rem clamp(1rem, 4vw, 3.4rem); border-top: 1px solid var(--velora-border); background: var(--velora-surface); }
 .public-footer .public-brand { width: max-content; }
 .public-footer-preferences { display: flex; justify-content: flex-end; gap: .3rem; }
 .public-footer-preferences select { min-height: 2.3rem; max-width: 5.2rem; border: 1px solid var(--velora-border); border-radius: .38rem; padding: 0 .45rem; background: var(--velora-surface); color: var(--velora-foreground); font-size: .68rem; }
-.public-footer > p { color: var(--velora-muted); font: 1rem/1.5 "Playfair Display", Georgia, "Times New Roman", serif; }
+.public-footer > p { color: var(--velora-muted); font: 1rem/1.5 var(--font-heading); }
 .public-footer > p em { color: var(--velora-gold-text); }
 .public-footer nav { display: flex; flex-wrap: wrap; gap: 1rem; }
 .public-footer > small { color: var(--velora-muted); font-size: .72rem; }
 .public-invoice { max-width: 42rem; margin-top: 1.5rem; padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid var(--velora-border); border-top: 3px solid var(--velora-gold); border-radius: .5rem; background: var(--velora-surface); }
 .public-invoice header { padding-bottom: 1rem; border-bottom: 1px solid var(--velora-border); }
 .public-invoice header p { margin: 0 0 .4rem; color: var(--velora-muted); }
-.public-invoice h2 { margin: 0; font: 500 1.75rem "Playfair Display", Georgia, "Times New Roman", serif; }
+.public-invoice h2 { margin: 0; font: 500 1.75rem var(--font-heading); }
 .public-invoice dl { margin: 1rem 0; }
 .public-invoice dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--velora-border); }
 .public-invoice dt { color: var(--velora-muted); }
 .public-invoice dd { margin: 0; font-weight: 650; text-align: right; }
+
+/* Editorial type scale and a deliberate reading area over photography. */
+.public-site { font-size: 1rem; line-height: 1.55; }
+.public-nav a, .public-footer nav a, .public-login-link { font-size: .92rem; }
+.public-button { font-size: .9rem; }
+.public-header-booking { font-size: .85rem; }
+.public-hero { min-height: clamp(38rem, 53vw, 48rem); }
+.public-hero::after { background: linear-gradient(90deg, rgb(12 14 17 / 91%) 0%, rgb(12 14 17 / 72%) 34%, rgb(12 14 17 / 12%) 77%), linear-gradient(0deg, rgb(12 14 17 / 35%), transparent 55%); }
+.public-hero__content { position: relative; width: min(100%, 48rem); margin-left: clamp(0rem, 2vw, 2rem); padding-block: clamp(9rem, 14vw, 12rem) clamp(7rem, 10vw, 9rem); }
+.public-hero__content::before { display: block; width: 3.5rem; height: 1px; margin-bottom: 1.7rem; background: #d8b776; content: ""; }
+.public-hero .public-eyebrow { margin-bottom: 1.1rem; font-size: .76rem; letter-spacing: .2em; }
+.public-hero h1 { max-width: 12ch; font-size: clamp(4rem, 7vw, 6.7rem); font-weight: 500; line-height: .98; letter-spacing: -.028em; text-wrap: balance; }
+.public-hero__copy { max-width: 37ch; margin-block: 1.6rem 1.8rem; font-size: clamp(1rem, 1.4vw, 1.14rem); line-height: 1.65; }
+.public-eyebrow { font-size: .72rem; letter-spacing: .18em; }
+.public-section-heading h2, .public-task-page > h1, .public-task-page h2, .public-editorial-section h2 { font-size: clamp(2.1rem, 3.5vw, 3.15rem); line-height: 1.08; }
+.public-search-form label { font-size: .84rem; }
+.public-search-form input, .public-search-form select, .public-search-form .public-button { font-size: .9rem; min-height: 2.95rem; }
+.public-benefits h2 { font-size: .92rem; }
+.public-benefits p, .public-room-card > p, .public-facilities li p, .public-empty-state p, .public-empty-inline { font-size: .86rem; line-height: 1.55; }
+.public-room-card h2, .public-facilities h3 { font-size: 1.35rem; }
+.public-room-card a, .public-text-link { font-size: .88rem; }
+.public-rooms-section .public-section-heading > p:last-child { font-size: .96rem; }
+.public-final-cta h2 { font-size: clamp(2.4rem, 4vw, 3.5rem); }
+.public-final-cta p:not(.public-eyebrow) { font-size: 1rem; }
+.public-footer > p { font-size: 1.3rem; }
+.public-footer > small, .public-footer-preferences select { font-size: .82rem; }
+
+@media (max-width: 650px) {
+  .public-hero { min-height: 43rem; }
+  .public-hero::after { background: linear-gradient(0deg, rgb(12 14 17 / 94%) 0%, rgb(12 14 17 / 70%) 45%, rgb(12 14 17 / 12%) 100%); }
+  .public-hero__content { margin-left: 0; padding: 9rem 1.5rem 6rem; }
+  .public-hero h1 { font-size: clamp(3.5rem, 14vw, 5rem); }
+  .public-hero .public-eyebrow { font-size: .68rem; }
+  .public-benefits h2 { font-size: .85rem; }
+  .public-benefits p { font-size: .76rem; }
+  .public-menu-toggle { font-size: .85rem; }
+}
 
 @media (max-width: 1000px) {
   .public-header { gap: .75rem; }
@@ -196,4 +233,13 @@
   .public-invoice { position: fixed; inset: 0; max-width: none; margin: 0; border: 0; border-top: 3px solid #C9A05C; border-radius: 0; padding: 12mm; background: #fff; color: #151515; }
   .public-invoice header p, .public-invoice dt { color: #4e4b45; }
   .public-invoice__print { display: none; }
+}
+
+@media (max-width: 650px) {
+  .public-hero { min-height: 43rem; }
+  .public-hero::after { background: linear-gradient(0deg, rgb(12 14 17 / 94%) 0%, rgb(12 14 17 / 70%) 45%, rgb(12 14 17 / 12%) 100%); }
+  .public-hero__content { margin-left: 0; padding: 9rem 1.5rem 6rem; }
+  .public-hero h1 { font-size: clamp(3.5rem, 14vw, 5rem); }
+  .public-benefits h2 { font-size: .85rem; }
+  .public-benefits p { font-size: .76rem; }
 }

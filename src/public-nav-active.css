@@ -1,0 +1,8 @@
+.public-nav a[aria-current="page"] { position: relative; color: var(--velora-gold-text); font-weight: 700; }
+.public-nav a[aria-current="page"]::after { position: absolute; right: 0; bottom: .2rem; left: 0; height: 2px; border-radius: 2px; background: currentColor; content: ''; }
+.public-header[data-home="true"] .public-nav a[aria-current="page"] { color: #f2d197; }
+@media (max-width: 1000px) {
+  .public-nav a[aria-current="page"] { padding-left: .85rem; border-radius: .35rem; background: color-mix(in srgb, var(--velora-gold) 15%, transparent); }
+  .public-nav a[aria-current="page"]::after { top: .55rem; right: auto; bottom: .55rem; left: .25rem; width: 2px; height: auto; }
+  .public-header[data-home="true"] .public-nav a[aria-current="page"] { background: rgb(215 180 126 / 16%); }
+}

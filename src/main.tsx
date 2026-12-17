@@ -1,10 +1,31 @@
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/600.css';
+import '@fontsource/dm-sans/700.css';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import id from './locales/id';
 import en from './locales/en';
 import { PublicContent } from './PublicContent';
+import { CursorTrail } from './CursorTrail';
+import { ScrollMotion } from './ScrollMotion';
 import './styles.css';
 import './public.css';
+import './public-home.css';
+import './public-detail.css';
+import './public-footer.css';
+import './public-type.css';
+import './public-checkout.css';
+import './public-about.css';
+import './public-rooms-page.css';
+import './cursor-trail.css';
+import './public-nav-active.css';
+import './public-track.css';
+import './public-motion.css';
+import './public-facilities.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
@@ -20,13 +41,15 @@ function PublicBrand() {
 
 function App() {
   const documentRoot = document.documentElement;
+  documentRoot.lang = 'id';
   const [preferences, setPreferences] = useState<Preferences>(() => ({
     theme: documentRoot.dataset.theme === 'dark' ? 'dark' : 'light',
-    locale: documentRoot.lang === 'en' ? 'en' : 'id',
+    locale: 'id',
   }));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const messages = preferences.locale === 'en' ? en : id;
   const english = preferences.locale === 'en';
+  const currentPath = window.location.pathname;
 
   function updatePreferences(next: Preferences) {
     documentRoot.dataset.theme = next.theme;
@@ -40,46 +63,59 @@ function App() {
   }
 
   return (
-    <div className="public-site">
+    <div className="public-site" data-motion-page={currentPath === '/' ? 'home' : currentPath === '/about' ? 'about' : undefined}>
+      <CursorTrail />
+      {(currentPath === '/' || currentPath === '/about') && <ScrollMotion home={currentPath === '/'} />}
       <a className="public-skip" href="#main-content">{english ? 'Skip to content' : 'Lewati ke konten'}</a>
-      <header className="public-header" data-home={window.location.pathname === '/'}>
+      <header className="public-header" data-home={['/', '/rooms', '/about'].includes(window.location.pathname)}>
         <PublicBrand />
         <button className="public-menu-toggle" type="button" aria-expanded={mobileMenuOpen}
           aria-controls="public-navigation" onClick={() => setMobileMenuOpen(value => !value)}>
           {mobileMenuOpen ? (english ? 'Close' : 'Tutup') : 'Menu'}
         </button>
         <nav id="public-navigation" className="public-nav" data-open={mobileMenuOpen} aria-label={english ? 'Main navigation' : 'Navigasi utama'}>
-          <a href="/" onClick={() => setMobileMenuOpen(false)}>{english ? 'Home' : 'Beranda'}</a>
-          <a href="/rooms" onClick={() => setMobileMenuOpen(false)}>{english ? 'Rooms' : 'Kamar'}</a>
+          <a href="/" aria-current={currentPath === '/' ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}>{english ? 'Home' : 'Beranda'}</a>
+          <a href="/rooms" aria-current={currentPath === '/rooms' || currentPath.startsWith('/rooms/') ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}>{english ? 'Rooms' : 'Kamar'}</a>
           <a href="/#facilities" onClick={() => setMobileMenuOpen(false)}>{english ? 'Facilities' : 'Fasilitas'}</a>
-          <a href="/#about" onClick={() => setMobileMenuOpen(false)}>{english ? 'About us' : 'Tentang kami'}</a>
-          <a href="/track-booking" onClick={() => setMobileMenuOpen(false)}>{english ? 'Track booking' : 'Lacak reservasi'}</a>
+          <a href="/about" aria-current={currentPath === '/about' ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}>{english ? 'About us' : 'Tentang kami'}</a>
+          <a href="/track-booking" aria-current={currentPath === '/track-booking' ? 'page' : undefined} onClick={() => setMobileMenuOpen(false)}>{english ? 'Track booking' : 'Lacak reservasi'}</a>
           <a className="public-nav-login" href={import.meta.env.VITE_DASHBOARD_URL || 'http://localhost:5173/login'} onClick={() => setMobileMenuOpen(false)}>{english ? 'Sign in' : 'Masuk'}</a>
-          <a className="public-nav-booking" href="/#availability" onClick={() => setMobileMenuOpen(false)}>{english ? 'Book now' : 'Booking sekarang'} <span aria-hidden="true">→</span></a>
+          <a className="public-nav-booking" href="/#availability" onClick={() => setMobileMenuOpen(false)}>{english ? 'Book now' : 'Pesan kamar'} <span aria-hidden="true">→</span></a>
         </nav>
         <div className="public-header-actions">
           <a className="public-login-link" href={import.meta.env.VITE_DASHBOARD_URL || 'http://localhost:5173/login'}>{english ? 'Sign in' : 'Masuk'}</a>
-          <a className="public-button public-button--gold public-header-booking" href="#availability">{english ? 'Book now' : 'Booking sekarang'} <span aria-hidden="true">→</span></a>
+          <a className="public-button public-button--gold public-header-booking" href={['/', '/rooms'].includes(window.location.pathname) || window.location.pathname.startsWith('/rooms/') ? '#availability' : '/#availability'}>{english ? 'Book now' : 'Pesan kamar'} <span aria-hidden="true">→</span></a>
         </div>
       </header>
       <main id="main-content" className="public-main"><PublicContent locale={preferences.locale} /></main>
       <footer className="public-footer">
-        <PublicBrand />
-        <p>Stay in Comfort.<br /><em>Live in Luxury.</em></p>
-        <nav aria-label={english ? 'Footer navigation' : 'Navigasi footer'}>
-          <a href="/rooms">{english ? 'Rooms' : 'Kamar'}</a><a href="/track-booking">{english ? 'Track booking' : 'Lacak reservasi'}</a>
-        </nav>
-        <div className="public-footer-preferences">
-          <label><span className="sr-only">{messages.theme}</span><select aria-label={messages.theme} value={preferences.theme}
-            onChange={event => updatePreferences({ ...preferences, theme: event.target.value === 'dark' ? 'dark' : 'light' })}>
-            <option value="light">{messages.light}</option><option value="dark">{messages.dark}</option>
-          </select></label>
-          <label><span className="sr-only">{messages.language}</span><select aria-label={messages.language} value={preferences.locale}
-            onChange={event => updatePreferences({ ...preferences, locale: event.target.value === 'en' ? 'en' : 'id' })}>
-            <option value="id" lang="id">ID</option><option value="en" lang="en">EN</option>
-          </select></label>
+        <div className="public-footer-main">
+          <div className="public-footer-intro">
+            <PublicBrand />
+            <p>{english ? 'A considered stay, made for moments of rest.' : 'Tempat beristirahat dengan nyaman, di setiap perjalanan.'}</p>
+          </div>
+          <nav aria-label={english ? 'Footer navigation' : 'Navigasi footer'}>
+            <h2>{english ? 'Explore' : 'Jelajahi'}</h2>
+            <a href="/rooms">{english ? 'Rooms & suites' : 'Kamar & suite'}</a>
+            <a href="/#facilities">{english ? 'Facilities' : 'Fasilitas'}</a>
+            <a href="/track-booking">{english ? 'Track reservation' : 'Lacak reservasi'}</a>
+            <a href="/about">{english ? 'About us' : 'Tentang kami'}</a>
+          </nav>
+          <div className="public-footer-stay">
+            <h2>{english ? 'Plan your stay' : 'Rencanakan menginap'}</h2>
+            <p>{english ? 'Find a room for your dates at Velora.' : 'Pilih tanggal dan temukan kamar yang sesuai.'}</p>
+            <a href="/#availability">{english ? 'Check availability' : 'Cek ketersediaan'} <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-        <small>© {new Date().getFullYear()} Velora Hotel</small>
+        <div className="public-footer-bottom">
+          <small>© {new Date().getFullYear()} Velora Hotel</small>
+          <div className="public-footer-preferences">
+            <label>{messages.theme}<select aria-label={messages.theme} value={preferences.theme}
+              onChange={event => updatePreferences({ ...preferences, theme: event.target.value === 'dark' ? 'dark' : 'light' })}>
+              <option value="light">{messages.light}</option><option value="dark">{messages.dark}</option>
+            </select></label>
+          </div>
+        </div>
       </footer>
     </div>
   );
