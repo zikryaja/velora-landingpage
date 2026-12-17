@@ -40,12 +40,27 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [invalidContact, setInvalidContact] = useState(false);
+  const [copyNotice, setCopyNotice] = useState('');
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const confirmationTitleRef = useRef<HTMLHeadingElement>(null);
   const attempt = useRef<{ body: object; key: string } | null>(null);
 
   useEffect(() => {
     if (quote && dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
   }, [quote]);
+
+  useEffect(() => {
+    if (booking) confirmationTitleRef.current?.focus();
+  }, [booking]);
+
+  async function copyReference(value: string, kind: 'code' | 'token') {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyNotice(kind === 'code' ? t('Kode reservasi disalin.', 'Booking code copied.') : t('Token pelacakan disalin.', 'Tracking token copied.'));
+    } catch {
+      setCopyNotice(t('Tidak dapat menyalin otomatis. Pilih teks untuk menyalinnya secara manual.', 'Could not copy automatically. Select the text to copy it manually.'));
+    }
+  }
 
   async function getQuote() {
     setBusy(true);
@@ -88,6 +103,7 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
   const closeCheckout = () => {
     if (busy || (attempt.current && !booking)) return;
     dialogRef.current?.close();
+    setCopyNotice('');
     if (!booking) setQuote(null);
   };
   const roomName = english ? room.nameEn : room.nameId;
@@ -101,13 +117,13 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
         {busy ? t('Memuat harga…', 'Loading price…') : t('Pilih kamar', 'Select room')} <span aria-hidden="true">→</span>
       </button>}
     {error && !quote && <p role="alert">{t('Harga atau kamar tidak tersedia. Coba cari tanggal lagi.', 'Price or room unavailable. Search your dates again.')}</p>}
-    {quote && createPortal(<dialog ref={dialogRef} className="public-checkout-dialog" aria-labelledby="checkout-title" onCancel={event => {
+    {quote && createPortal(<dialog ref={dialogRef} className="public-checkout-dialog" data-complete={booking ? 'true' : 'false'} aria-labelledby="checkout-title" onCancel={event => {
       if (busy || (attempt.current && !booking)) event.preventDefault();
-    }} onClose={() => { if (!booking) setQuote(null); }}>
+    }} onClose={() => { setCopyNotice(''); if (!booking) setQuote(null); }}>
       <div className="public-checkout-page">
         <header className="public-checkout-hero">
           <img src={room.images?.[0]?.url ?? '/velora-dusk.jpg'} alt="" />
-          <div><p className="public-eyebrow">VELORA HOTEL</p><h2 id="checkout-title">{booking ? t('Pemesanan selesai', 'Booking complete') : t('Selesaikan pemesanan', 'Complete your booking')}</h2><p>{t('Kamar', 'Rooms')} <span aria-hidden="true">/</span> {roomName}</p></div>
+          <div><p className="public-eyebrow">VELORA HOTEL</p><h2 id="checkout-title" ref={confirmationTitleRef} tabIndex={booking ? -1 : undefined}>{booking ? t('Reservasi dikonfirmasi', 'Reservation confirmed') : t('Selesaikan pemesanan', 'Complete your booking')}</h2><p>{t('Kamar', 'Rooms')} <span aria-hidden="true">/</span> {roomName}</p></div>
           <button className="public-checkout-close" type="button" onClick={closeCheckout} aria-label={t('Tutup checkout', 'Close checkout')}>×</button>
         </header>
         <ol className="public-checkout-steps" aria-label={t('Tahap pemesanan', 'Booking steps')}>
@@ -115,13 +131,22 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
           <li aria-current={booking ? undefined : 'step'}><span>02</span>{t('Data pemesan', 'Guest details')}</li>
           <li aria-current={booking ? 'step' : undefined}><span>03</span>{t('Selesai', 'Complete')}</li>
         </ol>
-        {booking ? <div className="public-checkout-confirmation" role="status">
-          <span aria-hidden="true">✓</span>
-          <h3>{t('Reservasi dikonfirmasi', 'Reservation confirmed')}</h3>
-          <p>{t('Pembayaran dilakukan di hotel saat kedatangan.', 'Payment is made at the hotel on arrival.')}</p>
-          <dl><div><dt>{t('Kode reservasi', 'Booking code')}</dt><dd>{booking.bookingCode}</dd></div><div><dt>{t('Token pelacakan pribadi', 'Private tracking token')}</dt><dd><code>{booking.trackingToken}</code></dd></div></dl>
-          <p>{t('Simpan kode dan token ini untuk melacak reservasi Anda.', 'Save this code and token to track your reservation.')}</p>
-          <button type="button" className="public-checkout-submit" onClick={closeCheckout}>{t('Kembali ke kamar', 'Back to room')}</button>
+        {booking ? <div className="public-checkout-confirmation">
+          <div className="public-checkout-confirmation__intro">
+            <span className="public-checkout-confirmation__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
+            <div><h3>{t('Detail reservasi', 'Reservation details')}</h3><p>{t('Pembayaran dilakukan di hotel saat kedatangan.', 'Payment is made at the hotel on arrival.')}</p></div>
+          </div>
+          <dl>
+            <div><dt>{t('Kode reservasi', 'Booking code')}</dt><dd><span>{booking.bookingCode}</span>
+              <button type="button" className="public-checkout-copy" aria-label={t('Salin kode reservasi', 'Copy booking code')} onClick={() => void copyReference(booking.bookingCode, 'code')}>{t('Salin', 'Copy')}</button></dd></div>
+            {booking.trackingToken && <div><dt>{t('Token pelacakan pribadi', 'Private tracking token')}</dt><dd><code>{booking.trackingToken}</code>
+              <button type="button" className="public-checkout-copy" aria-label={t('Salin token pelacakan', 'Copy tracking token')} onClick={() => void copyReference(booking.trackingToken!, 'token')}>{t('Salin', 'Copy')}</button></dd></div>}
+          </dl>
+          <p className="public-checkout-confirmation__note">{t('Simpan kode dan token ini untuk melacak reservasi Anda.', 'Save this code and token to track your reservation.')}</p>
+          <p className="public-checkout-copy-notice" role="status">{copyNotice}</p>
+          <div className="public-checkout-confirmation__footer">
+            <button type="button" className="public-checkout-submit" onClick={closeCheckout}>{t('Kembali ke kamar', 'Back to room')} <span aria-hidden="true">→</span></button>
+          </div>
         </div> : <div className="public-checkout-layout">
           <div className="public-checkout-main">
             <section className="public-checkout-panel" aria-labelledby="checkout-room-title">
