@@ -1,16 +1,18 @@
 /* Give the hotel spaces room to breathe on the home page. */
 .public-site[data-motion-page="home"] .public-facilities {
   display: block;
-  margin: clamp(3rem, 7vw, 6rem) clamp(.25rem, 3.5vw, 3rem) 0;
-  padding-top: clamp(2rem, 4vw, 3.5rem);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0;
   border-top: 1px solid var(--velora-border);
 }
+.public-site[data-motion-page="home"] .public-rooms-section { padding-bottom: 0; }
 .public-site[data-motion-page="home"] .public-facilities .public-section-heading {
-  max-width: 38rem;
-  margin: 0 0 1.6rem;
+  max-width: 43rem;
+  margin: 0 auto 2.3rem;
+  text-align: center;
 }
 .public-facilities .public-section-heading > p:not(.public-eyebrow) {
-  margin-top: .55rem;
+  margin: .55rem auto 0;
   color: var(--velora-muted);
   font-size: .95rem;
   line-height: 1.6;
