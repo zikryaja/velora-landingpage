@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BookRoom, TrackBooking } from './Booking';
+import { HotelContact } from './HotelContact';
 import { roomAmenities } from './roomAmenities';
 
 type Locale = 'id' | 'en';
@@ -247,21 +248,57 @@ function AboutPage({ locale, site }: { locale: Locale; site: Site | null }) {
   </div>;
 }
 
+const homeSectionOrder = ['about', 'benefits', 'facilities', 'faq', 'contact', 'footer'];
+
+type WebsiteContent = Site['sections'][number]['structuredContent'];
+
+const defaultHomeContent: Record<Locale, Partial<Record<string, WebsiteContent>>> = {
+  id: {
+    about: {
+      title: 'Tentang Velora Hotel',
+      body: 'Rencanakan waktu beristirahat di Velora, baik untuk perjalanan singkat, urusan kerja, maupun liburan bersama keluarga. Jelajahi pilihan kamar dan fasilitas hotel sebelum menentukan jadwal menginap.\n\nBandingkan kapasitas dan tarif kamar, lalu cek ketersediaan sesuai tanggal perjalanan Anda. Setelah memesan, simpan kode reservasi atau tautan pribadi agar detail menginap mudah dibuka kembali.',
+    },
+    faq: {
+      title: 'Jam check-in dan check-out',
+      body: 'Check-in mulai pukul 12.00 WIB.\nCheck-out paling lambat pukul 11.00 WIB.\n\nSiapkan identitas pemesan dan kode reservasi saat tiba. Jika berencana datang lebih awal atau membutuhkan waktu tambahan sebelum check-out, hubungi tim hotel untuk menanyakan ketersediaannya.',
+    },
+    contact: {
+      title: 'Hubungi Velora Hotel',
+      body: 'Butuh bantuan memilih kamar, menyiapkan kedatangan, atau mengecek detail pemesanan? Hubungi tim Velora melalui WhatsApp atau email. Jika sudah memesan, sertakan kode reservasi agar tim kami lebih mudah menemukan pemesanan Anda.',
+    },
+  },
+  en: {
+    about: {
+      title: 'About Velora Hotel',
+      body: 'Plan a stay at Velora for a short break, a work trip, or time away with the family. Explore the rooms and hotel facilities as you plan your visit.\n\nCompare room capacity and rates, then check availability for your travel dates. Once you have booked, keep your booking code or private link handy so you can check your stay details later.',
+    },
+    faq: {
+      title: 'Check-in and check-out times',
+      body: 'Check-in starts at 12:00 noon (WIB).\nCheck-out is by 11:00 a.m. (WIB).\n\nHave your ID and booking code ready when you arrive. If you plan to arrive early or need more time before checking out, contact the hotel to ask about availability.',
+    },
+    contact: {
+      title: 'Contact Velora Hotel',
+      body: 'Need help choosing a room, planning your arrival, or checking a booking? Contact the Velora team by WhatsApp or email. If you have already booked, include your booking code so we can find your reservation more easily.',
+    },
+  },
+};
+
 export function PublicContent({ locale }: { locale: Locale }) {
   const { result, retry } = usePublicResource<{ data: Site }>('site');
   const site = result.status === 'ready' ? result.data.data : null;
   const root = window.location.pathname === '/';
   const slug = /^\/rooms\/([a-z0-9-]+)\/?$/.exec(window.location.pathname)?.[1];
   const english = locale === 'en';
-  const sections = site?.sections.filter(section => section.locale === locale) ?? [];
-  const hero = sections.find(section => section.sectionKey === 'hero');
+  const sections = new Map(site?.sections.filter(section => section.locale === locale)
+    .map(section => [section.sectionKey, section.structuredContent]));
+  const hero = sections.get('hero');
   const currency = site?.currency ?? 'IDR';
   if (window.location.pathname === '/about') return <AboutPage locale={locale} site={site} />;
   if (window.location.pathname === '/track-booking') return <section className="public-track-page" aria-labelledby="track-page-title">
     <div className="public-track-content">
       <p className="public-eyebrow">{english ? 'YOUR STAY' : 'MASA MENGINAP ANDA'}</p>
       <h1 id="track-page-title">{english ? 'Your stay, within reach' : 'Lacak reservasi Anda'}</h1>
-      <p className="public-track-intro">{english ? 'Enter the booking code and tracking token from your confirmation to review your stay.' : 'Masukkan kode reservasi dan token pelacakan dari konfirmasi untuk melihat detail masa menginap Anda.'}</p>
+      <p className="public-track-intro">{english ? 'Use your private link or enter your booking code and booking email to see your stay details.' : 'Gunakan tautan pribadi atau masukkan kode reservasi dan email pemesan untuk melihat detail menginap.'}</p>
       <TrackBooking english={english} />
     </div>
     <div className="public-track-images">
@@ -296,13 +333,13 @@ export function PublicContent({ locale }: { locale: Locale }) {
     </div>
   </div>;
 
-  const title = hero?.structuredContent.title ?? (english ? 'A place to\nunwind.' : 'Ruang untuk\nberistirahat.');
-  const body = hero?.structuredContent.body ?? (english
+  const title = hero?.title ?? (english ? 'A place to\nunwind.' : 'Ruang untuk\nberistirahat.');
+  const body = hero?.body ?? (english
     ? 'A comfortable, modern stay for the moments you want to remember.'
     : 'Pengalaman menginap yang nyaman, modern, dan tak terlupakan.');
   return <>
     <section className="public-hero">
-      <img src={hero?.structuredContent.imageUrl ?? '/velora-dusk.jpg'} alt={hero?.structuredContent.imageUrl ? hero.structuredContent.imageAlt ?? '' : ''} aria-hidden={!hero?.structuredContent.imageUrl} fetchPriority="high" decoding="async" />
+      <img src={hero?.imageUrl ?? '/velora-dusk.jpg'} alt={hero?.imageAlt ?? ''} aria-hidden={!hero?.imageUrl} fetchPriority="high" decoding="async" />
       <div className="public-hero__content">
         <p className="public-eyebrow">{english ? 'VELORA HOTEL · A PLACE TO UNWIND' : 'VELORA HOTEL · RUANG UNTUK BERISTIRAHAT'}</p>
         <h1>{title.split('\n').map((line, index) => <span key={index}>{index > 0 && <><br /><em>{line}</em></>}{index === 0 && line}</span>)}</h1>
@@ -310,7 +347,7 @@ export function PublicContent({ locale }: { locale: Locale }) {
         <div className="public-hero__actions"><a className="public-button public-button--gold" href="#availability">{english ? 'Book now' : 'Pesan kamar'} <span aria-hidden="true">→</span></a><a className="public-button public-button--outline" href="#rooms">{english ? 'Explore rooms' : 'Lihat kamar'}</a></div>
       </div>
       <a className="public-hero__scroll" href="#availability">{english ? 'Explore your stay' : 'Jelajahi pengalaman'} <span aria-hidden="true">↓</span></a>
-      <span className="public-hero__caption">{english ? 'Illustrative hotel image' : 'Gambar ilustrasi hotel'}</span>
+      {!hero?.imageUrl && <span className="public-hero__caption">{english ? 'Illustrative hotel image' : 'Gambar ilustrasi hotel'}</span>}
     </section>
     <section id="availability" className="public-booking-section" aria-labelledby="availability-title" data-reveal="up">
       <div className="public-section-heading"><p className="public-eyebrow">{english ? 'PLAN YOUR STAY' : 'RENCANAKAN MENGINAP'}</p><h2 id="availability-title">{english ? 'Find your dates' : 'Cari tanggal menginap'}</h2><p className="public-booking-intro">{english ? 'Choose your dates and the room that feels right.' : 'Pilih tanggal dan kamar yang sesuai untuk Anda.'}</p></div>
@@ -332,11 +369,19 @@ export function PublicContent({ locale }: { locale: Locale }) {
       <div className="public-section-heading" data-reveal="up"><p className="public-eyebrow">{english ? 'ROOMS & SUITES' : 'KAMAR & SUITE'}</p><h2 id="room-title">{english ? 'Choose your room' : 'Pilih tipe kamar'}</h2><p>{english ? 'Discover an inviting room for a considered, comfortable stay.' : 'Temukan kamar yang nyaman untuk pengalaman menginap yang lebih baik.'}</p><a className="public-text-link" href="/rooms">{english ? 'View all rooms' : 'Lihat semua kamar'} <span aria-hidden="true">→</span></a></div>
       <CatalogList locale={locale} currency={currency} reveal />
     </section>
-    {sections.filter(section => section.sectionKey !== 'hero').map((section, index) => <section key={section.sectionKey} id={index === 0 ? 'about' : undefined} className="public-editorial-section" data-reveal="up">
-      {section.structuredContent.imageUrl && <img className="public-editorial-image" src={section.structuredContent.imageUrl} alt={section.structuredContent.imageAlt ?? ''} loading="lazy" />}
-      <p className="public-eyebrow">VELORA HOTEL</p><h2>{section.structuredContent.title}</h2>
-      <p className="public-editorial-copy">{section.structuredContent.body}</p>
-    </section>)}
+    {homeSectionOrder.map(key => {
+      const content = sections.get(key) ?? defaultHomeContent[locale][key];
+      if (!content) return null;
+      const body = key === 'contact' ? content.body.split('\n').filter(line =>
+        !/^\s*(?:telepon|phone|whatsapp|email|reservations|alamat|sample address|address)\b.*:/i.test(line)).join('\n').trim()
+        || defaultHomeContent[locale].contact?.body : content.body;
+      return <section key={key} id={key === 'about' || key === 'contact' ? key : undefined} className="public-editorial-section" data-reveal="up">
+        {content.imageUrl && <img className="public-editorial-image" src={content.imageUrl} alt={content.imageAlt ?? ''} loading="lazy" />}
+        <p className="public-eyebrow">VELORA HOTEL</p><h2>{content.title}</h2>
+        {key === 'contact' ? <div className="public-editorial-copy"><p>{body}</p><HotelContact english={english} /></div>
+          : <p className="public-editorial-copy">{body}</p>}
+      </section>;
+    })}
     {site && <section id="facilities" className="public-section public-facilities" aria-labelledby="facility-title">
       <div className="public-section-heading" data-reveal="up"><p className="public-eyebrow">{english ? 'AT VELORA' : 'DI VELORA'}</p><h2 id="facility-title">{english ? 'Hotel facilities' : 'Fasilitas hotel'}</h2><p>{english ? 'Explore spaces to stay active, dine, and unwind during your stay.' : 'Jelajahi ruang untuk berolahraga, bersantap, dan bersantai selama menginap.'}</p></div>
       {site.facilities?.length ? <ul>{site.facilities.map(facility => <li key={facility.id} data-reveal="up">{facility.imageUrl && <img className="public-facility-image" src={facility.imageUrl} alt={english ? facility.imageAltEn ?? facility.nameEn : facility.imageAltId ?? facility.nameId} loading="lazy" />}<h3>{english ? facility.nameEn : facility.nameId}</h3><p>{english ? facility.descriptionEn : facility.descriptionId}</p></li>)}</ul> : <div className="public-empty-state public-facilities-empty" role="status"><span className="public-empty-state__mark" aria-hidden="true">✦</span><div><h3>{english ? 'Facilities will appear here' : 'Informasi fasilitas segera hadir'}</h3><p>{english ? 'Hotel facilities have not been published yet.' : 'Informasi fasilitas belum dipublikasikan.'}</p></div></div>}

@@ -2,7 +2,25 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 
 type Quote = { quoteId: string; total: string; currency: string; nights: number };
-type Booking = { bookingCode: string; trackingToken?: string; status: string; checkInDate: string; checkOutDate: string; total: string };
+type Booking = { bookingCode: string; trackingToken?: string; emailStatus?: 'accepted' | 'disabled' | 'unconfirmed'; status: string; checkInDate: string; checkOutDate: string; total: string };
+type TrackingCredentials = { bookingCode: string; trackingToken: string };
+type BookingLookup = TrackingCredentials | { bookingCode: string; email: string };
+
+function readTrackingLink(hash: string): TrackingCredentials | null {
+  const params = new URLSearchParams(hash.slice(1));
+  const bookingCode = params.get('code')?.trim().toUpperCase();
+  const trackingToken = params.get('token')?.trim();
+  return bookingCode && bookingCode.length <= 32 && trackingToken && trackingToken.length <= 128
+    ? { bookingCode, trackingToken } : null;
+}
+type TrackedBooking = Booking & {
+  guestName: string;
+  roomTypes: { nameId: string; nameEn: string; count: number }[];
+};
+
+function trackingLink(bookingCode: string, trackingToken: string) {
+  return '/track-booking#' + new URLSearchParams({ code: bookingCode, token: trackingToken });
+}
 type PublicInvoice = {
   hotelName: string; bookingCode: string; checkInDate: string; checkOutDate: string;
   currency: string; total: string; paid: string; balance: string; invoiceNo: string; issuedAt: string;
@@ -39,8 +57,16 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
   const [booking, setBooking] = useState<Booking | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'code' | 'link' | 'failed' | null>(null);
+  async function copyConfirmation(value: string, kind: 'code' | 'link') {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyStatus(kind);
+    } catch {
+      setCopyStatus('failed');
+    }
+  }
   const [invalidContact, setInvalidContact] = useState(false);
-  const [copyNotice, setCopyNotice] = useState('');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const confirmationTitleRef = useRef<HTMLHeadingElement>(null);
   const attempt = useRef<{ body: object; key: string } | null>(null);
@@ -53,14 +79,6 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
     if (booking) confirmationTitleRef.current?.focus();
   }, [booking]);
 
-  async function copyReference(value: string, kind: 'code' | 'token') {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopyNotice(kind === 'code' ? t('Kode reservasi disalin.', 'Booking code copied.') : t('Token pelacakan disalin.', 'Tracking token copied.'));
-    } catch {
-      setCopyNotice(t('Tidak dapat menyalin otomatis. Pilih teks untuk menyalinnya secara manual.', 'Could not copy automatically. Select the text to copy it manually.'));
-    }
-  }
 
   async function getQuote() {
     setBusy(true);
@@ -103,7 +121,7 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
   const closeCheckout = () => {
     if (busy || (attempt.current && !booking)) return;
     dialogRef.current?.close();
-    setCopyNotice('');
+    setCopyStatus(null);
     if (!booking) setQuote(null);
   };
   const roomName = english ? room.nameEn : room.nameId;
@@ -119,7 +137,7 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
     {error && !quote && <p role="alert">{t('Harga atau kamar tidak tersedia. Coba cari tanggal lagi.', 'Price or room unavailable. Search your dates again.')}</p>}
     {quote && createPortal(<dialog ref={dialogRef} className="public-checkout-dialog" data-complete={booking ? 'true' : 'false'} aria-labelledby="checkout-title" onCancel={event => {
       if (busy || (attempt.current && !booking)) event.preventDefault();
-    }} onClose={() => { setCopyNotice(''); if (!booking) setQuote(null); }}>
+    }} onClose={() => { setCopyStatus(null); if (!booking) setQuote(null); }}>
       <div className="public-checkout-page">
         <header className="public-checkout-hero">
           <img src={room.images?.[0]?.url ?? '/velora-dusk.jpg'} alt="" />
@@ -131,22 +149,36 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
           <li aria-current={booking ? undefined : 'step'}><span>02</span>{t('Data pemesan', 'Guest details')}</li>
           <li aria-current={booking ? 'step' : undefined}><span>03</span>{t('Selesai', 'Complete')}</li>
         </ol>
-        {booking ? <div className="public-checkout-confirmation">
-          <div className="public-checkout-confirmation__intro">
-            <span className="public-checkout-confirmation__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
-            <div><h3>{t('Detail reservasi', 'Reservation details')}</h3><p>{t('Pembayaran dilakukan di hotel saat kedatangan.', 'Payment is made at the hotel on arrival.')}</p></div>
-          </div>
-          <dl>
-            <div><dt>{t('Kode reservasi', 'Booking code')}</dt><dd><span>{booking.bookingCode}</span>
-              <button type="button" className="public-checkout-copy" aria-label={t('Salin kode reservasi', 'Copy booking code')} onClick={() => void copyReference(booking.bookingCode, 'code')}>{t('Salin', 'Copy')}</button></dd></div>
-            {booking.trackingToken && <div><dt>{t('Token pelacakan pribadi', 'Private tracking token')}</dt><dd><code>{booking.trackingToken}</code>
-              <button type="button" className="public-checkout-copy" aria-label={t('Salin token pelacakan', 'Copy tracking token')} onClick={() => void copyReference(booking.trackingToken!, 'token')}>{t('Salin', 'Copy')}</button></dd></div>}
-          </dl>
-          <p className="public-checkout-confirmation__note">{t('Simpan kode dan token ini untuk melacak reservasi Anda.', 'Save this code and token to track your reservation.')}</p>
-          <p className="public-checkout-copy-notice" role="status">{copyNotice}</p>
-          <div className="public-checkout-confirmation__footer">
-            <button type="button" className="public-checkout-submit" onClick={closeCheckout}>{t('Kembali ke kamar', 'Back to room')} <span aria-hidden="true">→</span></button>
-          </div>
+        {booking ? <div className="public-checkout-confirmation" role="status">
+          <span aria-hidden="true">✓</span>
+          <h3 ref={confirmationTitleRef} tabIndex={-1}>{t('Reservasi dikonfirmasi', 'Reservation confirmed')}</h3>
+          <p>{t('Pembayaran dilakukan di hotel saat kedatangan.', 'Payment is made at the hotel on arrival.')}</p>
+          <dl><div className="public-confirmation-reference">
+            <div><dt>{t('Kode reservasi', 'Booking code')}</dt><dd>{booking.bookingCode}</dd></div>
+            <button className="public-confirmation-copy" type="button"
+              aria-label={t('Salin kode reservasi', 'Copy booking code')}
+              title={t('Salin kode reservasi', 'Copy booking code')}
+              onClick={() => void copyConfirmation(booking.bookingCode, 'code')}>
+              <span className="public-copy-icon" aria-hidden="true" />
+            </button>
+          </div></dl>
+          {booking.emailStatus === 'accepted'
+            ? <p>{t('Cek email pemesan untuk tautan pelacakan.', 'Check your booking email for the tracking link.')}</p>
+            : <p>{t('Simpan tautan pribadi ini untuk mengecek reservasi nanti.', 'Save this private link to check your reservation later.')}</p>}
+          {booking.trackingToken && <div className="public-confirmation-actions">
+            <a className="public-confirmation-track" href={trackingLink(booking.bookingCode, booking.trackingToken)}>
+              {t('Lacak reservasi', 'Track reservation')}
+            </a>
+            <button className="public-confirmation-copy" type="button" onClick={() => {
+              if (booking.trackingToken) void copyConfirmation(
+                new URL(trackingLink(booking.bookingCode, booking.trackingToken), window.location.origin).href, 'link');
+            }}><span className="public-copy-icon" aria-hidden="true" />{t('Salin tautan pribadi', 'Copy private link')}</button>
+          </div>}
+          {copyStatus && <p className="public-confirmation-feedback" role="status">{copyStatus === 'code'
+            ? t('Kode reservasi disalin.', 'Booking code copied.')
+            : copyStatus === 'link' ? t('Tautan pribadi disalin.', 'Private link copied.')
+              : t('Gagal menyalin. Coba lagi.', 'Copy failed. Try again.')}</p>}
+          <button type="button" className="public-confirmation-back" onClick={closeCheckout}>{t('Kembali ke kamar', 'Back to room')}</button>
         </div> : <div className="public-checkout-layout">
           <div className="public-checkout-main">
             <section className="public-checkout-panel" aria-labelledby="checkout-room-title">
@@ -190,31 +222,51 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
 
 export function TrackBooking({ english }: { english: boolean }) {
   const t = (id: string, en: string) => english ? en : id;
-  const [booking, setBooking] = useState<Booking | null>(null);
-  const [credentials, setCredentials] = useState<{ bookingCode: string; trackingToken: string } | null>(null);
+  const [booking, setBooking] = useState<TrackedBooking | null>(null);
+  const [credentials, setCredentials] = useState<BookingLookup | null>(null);
+  const [linkCredentials] = useState(() => readTrackingLink(window.location.hash));
   const [invoice, setInvoice] = useState<PublicInvoice | null>(null);
   const [invoiceBusy, setInvoiceBusy] = useState(false);
   const [invoiceError, setInvoiceError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [trackingInput, setTrackingInput] = useState('');
+  const usingCode = /^VL-[A-F0-9]{16}$/i.test(trackingInput.trim());
 
-  async function track(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+  async function lookup(nextCredentials: BookingLookup) {
     setBusy(true);
     setError(false);
     setInvoice(null);
     setInvoiceError(false);
     setBooking(null);
-    const nextCredentials = {
-      bookingCode: String(fields.get('bookingCode') ?? '').trim().toUpperCase(),
-      trackingToken: String(fields.get('trackingToken') ?? '').trim(),
-    };
     try {
-      setBooking(await post<Booking>('bookings/track', nextCredentials));
+      setBooking(await post<TrackedBooking>('bookings/track', nextCredentials));
       setCredentials(nextCredentials);
     } catch { setError(true); }
     finally { setBusy(false); }
+  }
+
+  useEffect(() => {
+    if (linkCredentials) void lookup(linkCredentials);
+  }, [linkCredentials]);
+
+  async function track(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    const value = String(fields.get('trackingLink') ?? '').trim();
+    if (usingCode) {
+      await lookup({ bookingCode: value.toUpperCase(), email: String(fields.get('bookingEmail') ?? '').trim() });
+      return;
+    }
+    const url = URL.canParse(value, window.location.origin) ? new URL(value, window.location.origin) : null;
+    const nextCredentials = url && /^https?:$/.test(url.protocol) && url.pathname === '/track-booking'
+      ? readTrackingLink(url.hash) : null;
+    if (!nextCredentials) {
+      setError(true);
+      return;
+    }
+    void lookup(nextCredentials);
   }
 
   async function loadInvoice() {
@@ -230,17 +282,41 @@ export function TrackBooking({ english }: { english: boolean }) {
   const money = (value: string, currency: string) => new Intl.NumberFormat(english ? 'en-ID' : 'id-ID', {
     style: 'currency', currency, maximumFractionDigits: 0,
   }).format(Number(value));
+  const stayDate = (date: string) => new Intl.DateTimeFormat(english ? 'en-GB' : 'id-ID', {
+    dateStyle: 'long', timeZone: 'UTC',
+  }).format(new Date(date));
 
   return <section className="space-y-3" id="track-booking">
-    <h2>{t('Masukkan detail reservasi', 'Enter your booking details')}</h2>
-    <form className="grid max-w-md gap-2" onSubmit={track}>
-      <label className="grid">{t('Kode reservasi', 'Booking code')}<input className={field} name="bookingCode" maxLength={32} required /></label>
-      <label className="grid">{t('Token pelacakan', 'Tracking token')}<input className={field} name="trackingToken" autoComplete="off" maxLength={128} required /></label>
-      <button className={button} disabled={busy}>{busy ? t('Memeriksa…', 'Checking…') : t('Lacak', 'Track')}</button>
-    </form>
-    {error && <p role="alert">{t('Reservasi tidak dapat ditampilkan. Periksa kode dan token.', 'Could not display the reservation. Check the code and token.')}</p>}
-    {booking && <div className="space-y-3" role="status">
-      <p>{booking.bookingCode} · {booking.checkInDate} – {booking.checkOutDate} · {booking.status === 'CONFIRMED' ? t('Dikonfirmasi', 'Confirmed') : booking.status.replaceAll('_', ' ')}</p>
+    {busy && <p role="status">{t('Memuat reservasi…', 'Loading reservation…')}</p>}
+    {!booking && (!linkCredentials || error) && <form className="grid max-w-md gap-2" onSubmit={event => void track(event)}>
+      <label className="grid">{t('Tautan pribadi atau kode reservasi', 'Private link or booking code')}
+        <input className={field} name="trackingLink" autoComplete="off" spellCheck={false} maxLength={2048} required disabled={busy}
+          value={trackingInput} onChange={event => { setTrackingInput(event.target.value); setError(false); }} />
+      </label>
+      {usingCode && <label className="grid">{t('Email pemesan', 'Booking email')}
+        <input className={field} name="bookingEmail" type="email" autoComplete="email" maxLength={254} required disabled={busy} />
+      </label>}
+      <button className={button} disabled={busy}>{t('Lacak reservasi', 'Track reservation')}</button>
+    </form>}
+    {error && <p role="alert">{usingCode
+      ? t('Reservasi tidak dapat ditampilkan. Periksa kode dan email pemesan.', 'Could not display the reservation. Check the code and booking email.')
+      : t('Reservasi tidak dapat ditampilkan. Periksa tautan pribadi Anda.', 'Could not display the reservation. Check your private link.')}</p>}
+    {booking && <div className="public-track-result" role="status">
+      <header>
+        <h2>{t('Detail reservasi', 'Reservation details')}</h2>
+        <span>{booking.status === 'CONFIRMED' ? t('Dikonfirmasi', 'Confirmed') : booking.status.replaceAll('_', ' ')}</span>
+      </header>
+      <dl>
+        <div><dt>{t('Nama pemesan', 'Guest name')}</dt><dd>{booking.guestName || '—'}</dd></div>
+        <div><dt>{t('Kode reservasi', 'Booking code')}</dt><dd>{booking.bookingCode}</dd></div>
+        <div className="public-track-room"><dt>{t('Kamar yang dipesan', 'Booked rooms')}</dt>
+          <dd>{booking.roomTypes?.length ? booking.roomTypes.map(room => (
+            (english ? room.nameEn : room.nameId) + (room.count > 1 ? ' × ' + room.count : '')
+          )).join(', ') : '—'}</dd>
+        </div>
+        <div><dt>Check-in</dt><dd><time dateTime={booking.checkInDate}>{stayDate(booking.checkInDate)}</time></dd></div>
+        <div><dt>Check-out</dt><dd><time dateTime={booking.checkOutDate}>{stayDate(booking.checkOutDate)}</time></dd></div>
+      </dl>
       {booking.status === 'CHECKED_OUT' && <button className={button} disabled={invoiceBusy} onClick={() => void loadInvoice()}>{invoiceBusy ? t('Memuat invoice…', 'Loading invoice…') : t('Lihat invoice final', 'View final invoice')}</button>}
       {invoiceError && <p role="alert">{t('Invoice belum tersedia atau tidak dapat dimuat.', 'Invoice is not available or could not be loaded.')}</p>}
     </div>}

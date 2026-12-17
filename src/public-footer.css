@@ -10,6 +10,11 @@
 .public-footer-stay > p { max-width: 25ch; margin: 0 0 1.2rem; color: #bac8c0; font-size: .9rem; line-height: 1.6; }
 .public-footer-stay > a { display: inline-flex; align-items: center; gap: .75rem; min-height: 2.7rem; padding-bottom: .35rem; border-bottom: 1px solid #72877b; color: #f3eee5; font-size: .88rem; font-weight: 650; text-decoration: none; transition: color .16s ease, border-color .16s ease; }
 .public-footer-stay > a:hover { border-color: #d8b980; }
+.public-contact-links { display: grid; justify-items: start; gap: .5rem; font-style: normal; }
+.public-contact-links a { color: var(--velora-gold-text); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.public-footer h2.public-footer-contact-title { margin-top: 1.5rem; }
+.public-footer .public-contact-links a { color: #eeeae1; font-size: .88rem; }
+.public-footer .public-contact-links a:hover { color: #d8b980; }
 .public-footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1280px; margin-inline: auto; padding-top: 1.1rem; border-top: 1px solid #365049; }
 .public-footer-bottom small { color: #aab9b0; font-size: .76rem; }
 .public-footer-preferences { justify-content: flex-start; }

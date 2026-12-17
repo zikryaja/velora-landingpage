@@ -17,6 +17,7 @@ import './public.css';
 import './public-home.css';
 import './public-detail.css';
 import './public-footer.css';
+import { HotelContact } from './HotelContact';
 import './public-type.css';
 import './public-checkout.css';
 import './public-about.css';
@@ -106,6 +107,8 @@ function App() {
             <h2>{english ? 'Plan your stay' : 'Rencanakan menginap'}</h2>
             <p>{english ? 'Find a room for your dates at Velora.' : 'Pilih tanggal dan temukan kamar yang sesuai.'}</p>
             <a href="/#availability">{english ? 'Check availability' : 'Cek ketersediaan'} <span aria-hidden="true">↗</span></a>
+            <h2 className="public-footer-contact-title">{english ? 'Contact Velora' : 'Hubungi Velora'}</h2>
+            <HotelContact english={english} />
           </div>
         </div>
         <div className="public-footer-bottom">
