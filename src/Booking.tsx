@@ -98,7 +98,7 @@ export function BookRoom({ roomTypeId, query, english, room }: { roomTypeId: str
   return <>
     {booking ? <button className="public-checkout-open" type="button" onClick={() => dialogRef.current?.showModal()}>{t('Lihat konfirmasi reservasi', 'View booking confirmation')}</button> :
       <button type="button" className="public-checkout-open" disabled={busy} onClick={() => void getQuote()}>
-        {busy ? t('Memuat harga…', 'Loading price…') : t('Lihat harga dan pesan', 'Review price and book')} <span aria-hidden="true">→</span>
+        {busy ? t('Memuat harga…', 'Loading price…') : t('Pilih kamar', 'Select room')} <span aria-hidden="true">→</span>
       </button>}
     {error && !quote && <p role="alert">{t('Harga atau kamar tidak tersedia. Coba cari tanggal lagi.', 'Price or room unavailable. Search your dates again.')}</p>}
     {quote && createPortal(<dialog ref={dialogRef} className="public-checkout-dialog" aria-labelledby="checkout-title" onCancel={event => {

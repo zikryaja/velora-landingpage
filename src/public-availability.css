@@ -1,0 +1,152 @@
+/* Availability search and room selection */
+.public-availability-search {
+  --availability-surface: var(--velora-surface);
+  --availability-border: var(--velora-border);
+  --availability-text: var(--velora-foreground);
+  --availability-muted: var(--velora-muted);
+  --availability-accent: var(--velora-gold-text);
+  container-type: inline-size;
+  min-width: 0;
+}
+.public-booking-section .public-availability-search {
+  --availability-surface: #21382f;
+  --availability-border: #40584c;
+  --availability-text: #f7f2e8;
+  --availability-muted: #c0cbbf;
+  --availability-accent: #e4c38a;
+}
+.public-availability-search .public-search-form label:nth-child(5) { grid-column: auto; }
+.public-availability-results {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--availability-border);
+  color: var(--availability-text);
+}
+.public-availability-results__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-bottom: 1rem;
+}
+.public-availability-results__header h3 {
+  margin: 0;
+  color: var(--availability-text);
+  font: 600 clamp(1.6rem, 2.5vw, 2rem)/1.12 var(--font-heading);
+}
+.public-availability-results__header p {
+  margin: .25rem 0 0;
+  color: var(--availability-muted);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.public-availability-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 2.65rem;
+  padding: .45rem .85rem;
+  border: 1px solid var(--availability-border);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--availability-text);
+  font-size: .87rem;
+  font-weight: 600;
+}
+.public-availability-close span { font-size: 1.25rem; line-height: 1; }
+.public-availability-close:hover { background: color-mix(in srgb, var(--availability-accent) 10%, transparent); }
+.public-available-rooms {
+  display: grid;
+  gap: .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.public-availability-search .public-available-room {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: .8rem;
+  border: 1px solid var(--availability-border);
+  border-radius: .8rem;
+  background: var(--availability-surface);
+  color: var(--availability-text);
+}
+.public-availability-search a.public-available-room__photo {
+  display: block;
+  width: 100%;
+  height: 6.1rem;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: .55rem;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--availability-accent) 12%, var(--availability-surface));
+}
+.public-available-room__photo img { width: 100%; height: 100%; object-fit: cover; }
+.public-available-room__placeholder { display: grid; width: 100%; height: 100%; place-items: center; color: var(--availability-accent); }
+.public-available-room__placeholder svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.public-available-room__info { min-width: 0; }
+.public-available-room__info h4 { margin: 0; font: 600 1.55rem/1.15 var(--font-heading); }
+.public-availability-search .public-available-room__info a {
+  min-height: 0;
+  color: var(--availability-text);
+  font: inherit;
+  text-decoration: none;
+}
+.public-availability-search .public-available-room__info a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.public-available-room__info p { margin: .3rem 0 .45rem; color: var(--availability-muted); font-size: .9rem; }
+.public-availability-badge {
+  display: inline-flex;
+  padding: .2rem .6rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--velora-success) 12%, var(--availability-surface));
+  color: var(--velora-success);
+  font-size: .75rem;
+  font-weight: 650;
+}
+.public-booking-section .public-availability-badge { background: #304b39; color: #c5e1c4; }
+.public-available-room__action { display: grid; justify-items: end; gap: .2rem; }
+.public-available-room__rate { margin: 0; color: var(--availability-text); white-space: nowrap; }
+.public-available-room__rate strong { font-size: 1.08rem; font-weight: 700; }
+.public-available-room__rate span, .public-available-room__rate-note { color: var(--availability-muted); font-size: .78rem; }
+.public-availability-search .public-available-room .public-checkout-open {
+  width: auto;
+  min-height: 2.6rem;
+  margin-top: .3rem;
+  padding: .5rem 1rem;
+  border: 1px solid #c9a05c;
+  border-radius: 99px;
+  background: #d7b47e;
+  color: #22251e;
+  font-size: .87rem;
+  white-space: nowrap;
+}
+.public-availability-search .public-available-room .public-checkout-open:hover:not(:disabled) { background: #e3c394; }
+.public-detail-booking:has(.public-availability-results) { position: static; }
+.public-availability-search :focus-visible { outline: 2px solid var(--availability-accent); outline-offset: 3px; }
+@container (max-width: 56rem) {
+  .public-availability-search .public-search-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .public-availability-search .public-search-form .public-button { grid-column: auto; }
+}
+@container (max-width: 40rem) {
+  .public-availability-search .public-search-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .public-availability-search .public-search-form .public-button { grid-column: 1 / -1; }
+  .public-availability-search .public-available-room { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .65rem .8rem; }
+  .public-availability-search a.public-available-room__photo { height: 4.5rem; }
+  .public-available-room__action { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: .35rem .65rem; }
+  .public-available-room__rate-note { display: none; }
+  .public-availability-search .public-available-room .public-checkout-open { margin-top: 0; }
+}
+@container (max-width: 24rem) {
+  .public-availability-search .public-search-form label:nth-child(-n+2) { grid-column: 1 / -1; }
+  .public-availability-results__header { align-items: flex-start; }
+  .public-available-room__info h4 { font-size: 1.35rem; }
+  .public-availability-search .public-available-room { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .public-availability-search a.public-available-room__photo { height: 4rem; }
+  .public-available-room__action { grid-column: 1 / -1; justify-content: space-between; }
+}

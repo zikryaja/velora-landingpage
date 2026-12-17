@@ -26,6 +26,7 @@ import './public-nav-active.css';
 import './public-track.css';
 import './public-motion.css';
 import './public-facilities.css';
+import './public-availability.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');

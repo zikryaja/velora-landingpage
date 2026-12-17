@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BookRoom, TrackBooking } from './Booking';
 import { roomAmenities } from './roomAmenities';
 
@@ -15,13 +15,14 @@ type Site = {
 };
 type Load<T> = { status: 'loading' } | { status: 'error' | 'missing' } | { status: 'ready'; data: T };
 type Catalog = { data: Room[]; meta: { totalPages: number } };
-type AvailableRoom = Pick<Room, 'slug' | 'nameId' | 'nameEn'> & { id: string; availableRooms: number };
+type AvailableRoom = Pick<Room, 'slug' | 'nameId' | 'nameEn' | 'capacity' | 'baseRate'> & { id: string; availableRooms: number };
 
-function usePublicResource<T>(path: string) {
+function usePublicResource<T>(path: string | null) {
   const [result, setResult] = useState<Load<T>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (path === null) return;
     const controller = new AbortController();
     setResult({ status: 'loading' });
     async function load() {
@@ -122,30 +123,52 @@ function RoomDetail({ slug, locale, currency }: { slug: string; locale: Locale; 
         <div className="public-detail-rate"><strong>{rate}</strong><span>{english ? '/ night' : '/ malam'}</span></div>
         <h2 id="detail-booking-title">{english ? 'Check availability' : 'Cek ketersediaan'}</h2>
         <p className="public-detail-booking-copy">{english ? 'Choose your dates to see available rooms and the total price.' : 'Pilih tanggal untuk melihat kamar tersedia dan total harga.'}</p>
-        <AvailabilitySearch locale={locale} selectedSlug={room.slug} selectedRoom={room} />
+        <AvailabilitySearch locale={locale} currency={currency} selectedSlug={room.slug} selectedRoom={room} />
       </aside>
     </div>
   </>;
 }
 
-function AvailabilityResults({ query, locale, selectedSlug, selectedRoom }: { query: string; locale: Locale; selectedSlug?: string; selectedRoom?: Room }) {
+function AvailableRoomCard({ room, query, locale, currency, selectedRoom }: {
+  room: AvailableRoom; query: string; locale: Locale; currency: string; selectedRoom?: Room;
+}) {
+  const english = locale === 'en';
+  const { result } = usePublicResource<{ data: Room }>(selectedRoom ? null : 'room-types/' + encodeURIComponent(room.slug));
+  const detail = selectedRoom ?? (result.status === 'ready' ? result.data.data : null);
+  const photo = detail?.images?.[0];
+  const name = english ? room.nameEn : room.nameId;
+  const rate = new Intl.NumberFormat(english ? 'en-ID' : 'id-ID', { style: 'currency', currency, maximumFractionDigits: 0 }).format(Number(room.baseRate));
+  return <li className="public-available-room">
+    <a className="public-available-room__photo" href={'/rooms/' + encodeURIComponent(room.slug)} aria-label={english ? `Details for ${name}` : `Detail ${name}`}>
+      {photo ? <img src={photo.url} alt="" loading="lazy" /> : <span aria-hidden="true" className="public-available-room__placeholder"><svg viewBox="0 0 24 24"><path d="M3 19v-8m0 4h18v4m0-4v-3a3 3 0 0 0-3-3h-5v6M3 12h10M7 12V9a2 2 0 0 0-2-2H3" /></svg></span>}
+    </a>
+    <div className="public-available-room__info">
+      <h4><a href={'/rooms/' + encodeURIComponent(room.slug)}>{name}</a></h4>
+      <p>{room.capacity} {english ? 'guests' : 'tamu'}{detail?.sizeM2 != null && ` · ${detail.sizeM2} m²`}</p>
+      <span className="public-availability-badge">{room.availableRooms} {english ? 'room(s) available' : 'kamar tersedia'}</span>
+    </div>
+    <div className="public-available-room__action">
+      <p className="public-available-room__rate"><strong>{rate}</strong><span> / {english ? 'night' : 'malam'}</span></p>
+      <span className="public-available-room__rate-note">{english ? 'Base rate' : 'Tarif dasar'}</span>
+      <BookRoom roomTypeId={room.id} query={query} english={english} room={detail ?? room} />
+    </div>
+  </li>;
+}
+
+function AvailabilityResults({ query, locale, currency, selectedSlug, selectedRoom }: { query: string; locale: Locale; currency: string; selectedSlug?: string; selectedRoom?: Room }) {
   const { result, retry } = usePublicResource<{ data: AvailableRoom[] }>('availability?' + query);
   const english = locale === 'en';
   if (result.status !== 'ready') return <Feedback status={result.status} locale={locale} retry={retry} />;
   const rooms = selectedSlug ? result.data.data.filter(room => room.slug === selectedSlug) : result.data.data;
   if (rooms.length === 0) return <p className="public-empty-inline" role="status">{english ? 'This room is unavailable for the selected dates or guest count.' : 'Kamar ini belum tersedia untuk tanggal atau jumlah tamu yang dipilih.'}</p>;
-  return <ul className="space-y-2" aria-label={english ? 'Available rooms' : 'Kamar tersedia'}>
-    {rooms.map(room => <li className="public-available-room" key={room.slug}>
-      <a className="inline-flex min-h-11 items-center gap-2 text-velora-gold-text underline" href={'/rooms/' + encodeURIComponent(room.slug)}>
-        {english ? room.nameEn : room.nameId} · {room.availableRooms} {english ? 'available' : 'tersedia'}
-      </a>
-      <BookRoom roomTypeId={room.id} query={query} english={english} room={selectedRoom ?? room} />
-    </li>)}
+  return <ul className="public-available-rooms" aria-label={english ? 'Available rooms' : 'Kamar tersedia'}>
+    {rooms.map(room => <AvailableRoomCard key={room.slug} room={room} query={query} locale={locale} currency={currency} selectedRoom={selectedRoom} />)}
   </ul>;
 }
 
-function AvailabilitySearch({ locale, selectedSlug, selectedRoom }: { locale: Locale; selectedSlug?: string; selectedRoom?: Room }) {
-  const [query, setQuery] = useState('');
+function AvailabilitySearch({ locale, currency, selectedSlug, selectedRoom }: { locale: Locale; currency: string; selectedSlug?: string; selectedRoom?: Room }) {
+  const [search, setSearch] = useState<{ query: string; revision: number } | null>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
   const [invalid, setInvalid] = useState(false);
   const english = locale === 'en';
   const input = 'min-h-11 w-full rounded-lg border border-velora-border bg-velora-surface px-3';
@@ -157,23 +180,41 @@ function AvailabilitySearch({ locale, selectedSlug, selectedRoom }: { locale: Lo
     const checkOut = String(entries.get('checkOut'));
     const valid = checkOut > checkIn && Number(entries.get('adults')) >= Number(entries.get('roomCount'));
     setInvalid(!valid);
-    setQuery(valid ? new URLSearchParams({
+    const query = new URLSearchParams({
       checkIn, checkOut, adults: String(entries.get('adults')),
       children: String(entries.get('children')), roomCount: String(entries.get('roomCount')),
-    }).toString() : '');
+    }).toString();
+    setSearch(valid ? previous => ({ query, revision: (previous?.revision ?? 0) + 1 }) : null);
   }
 
-  return <div className="space-y-3">
+  function closeResults() {
+    setSearch(null);
+    submitRef.current?.focus();
+  }
+
+  const dates = search ? new URLSearchParams(search.query) : null;
+  const formatDate = (value: string | null) => value ? new Intl.DateTimeFormat(english ? 'en-GB' : 'id-ID', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(value + 'T12:00:00Z')) : '';
+
+  return <div className="public-availability-search">
     <form className="public-search-form" onSubmit={submit}>
       <label>{english ? 'Check-in' : 'Tanggal masuk'}<input className={input} type="date" name="checkIn" min={new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date())} required /></label>
       <label>{english ? 'Check-out' : 'Tanggal keluar'}<input className={input} type="date" name="checkOut" min={new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date())} required /></label>
       <label>{english ? 'Adults' : 'Dewasa'}<input className={input} type="number" name="adults" defaultValue={1} min={1} max={300} required /></label>
       <label>{english ? 'Children' : 'Anak'}<input className={input} type="number" name="children" defaultValue={0} min={0} max={300} required /></label>
       <label>{english ? 'Rooms' : 'Kamar'}<input className={input} type="number" name="roomCount" defaultValue={1} min={1} max={10} required /></label>
-      <button className="public-button public-button--gold">{english ? 'Check availability' : 'Cek ketersediaan'}</button>
+      <button ref={submitRef} className="public-button public-button--gold">{english ? 'Check availability' : 'Cek ketersediaan'}</button>
     </form>
     {invalid && <p role="alert">{english ? 'Check-out must follow check-in, with at least one adult per room.' : 'Tanggal keluar harus setelah tanggal masuk, dengan minimal satu orang dewasa per kamar.'}</p>}
-    {query && <AvailabilityResults key={query} query={query} locale={locale} selectedSlug={selectedSlug} selectedRoom={selectedRoom} />}
+    {search && dates && <section className="public-availability-results" aria-labelledby="availability-results-title">
+      <div className="public-availability-results__header">
+        <div><h3 id="availability-results-title">{english ? 'Available rooms' : 'Ketersediaan kamar'}</h3>
+          <p>{formatDate(dates.get('checkIn'))} – {formatDate(dates.get('checkOut'))} · {Number(dates.get('adults')) + Number(dates.get('children'))} {english ? 'guests' : 'tamu'} · {dates.get('roomCount')} {english ? 'room(s)' : 'kamar'}</p></div>
+        <button type="button" className="public-availability-close" onClick={closeResults}><span aria-hidden="true">×</span> {english ? 'Close' : 'Tutup'}</button>
+      </div>
+      <AvailabilityResults key={search.revision} query={search.query} locale={locale} currency={currency} selectedSlug={selectedSlug} selectedRoom={selectedRoom} />
+    </section>}
   </div>;
 }
 
@@ -246,7 +287,7 @@ export function PublicContent({ locale }: { locale: Locale }) {
     <div className="public-rooms-page__body">
       <section id="availability" className="public-rooms-search" aria-labelledby="rooms-search-title">
         <div className="public-rooms-search__heading"><p className="public-eyebrow">{english ? 'PLAN YOUR STAY' : 'RENCANAKAN MASA MENGINAP'}</p><h2 id="rooms-search-title">{english ? 'Check your dates' : 'Pilih tanggal menginap'}</h2></div>
-        <AvailabilitySearch locale={locale} />
+        <AvailabilitySearch locale={locale} currency={currency} />
       </section>
       <section className="public-rooms-catalog" aria-labelledby="room-title">
         <div className="public-rooms-catalog__heading"><div><p className="public-eyebrow">{english ? 'ROOMS & SUITES' : 'KAMAR & SUITE'}</p><h2 id="room-title">{english ? 'Explore the rooms' : 'Jelajahi pilihan kamar'}</h2></div><p>{english ? 'Compare the space, capacity, and nightly rate before booking.' : 'Bandingkan ruang, kapasitas, dan tarif per malam sebelum memesan.'}</p></div>
@@ -273,7 +314,7 @@ export function PublicContent({ locale }: { locale: Locale }) {
     </section>
     <section id="availability" className="public-booking-section" aria-labelledby="availability-title" data-reveal="up">
       <div className="public-section-heading"><p className="public-eyebrow">{english ? 'PLAN YOUR STAY' : 'RENCANAKAN MENGINAP'}</p><h2 id="availability-title">{english ? 'Find your dates' : 'Cari tanggal menginap'}</h2><p className="public-booking-intro">{english ? 'Choose your dates and the room that feels right.' : 'Pilih tanggal dan kamar yang sesuai untuk Anda.'}</p></div>
-      <AvailabilitySearch locale={locale} />
+      <AvailabilitySearch locale={locale} currency={currency} />
     </section>
     {result.status !== 'ready' && <div className="public-feedback"><Feedback status={result.status} locale={locale} retry={retry} /></div>}
     <section className="public-benefits" aria-label={english ? 'Velora Hotel benefits' : 'Keunggulan Velora Hotel'}>
